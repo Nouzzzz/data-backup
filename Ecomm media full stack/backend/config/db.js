@@ -1,12 +1,11 @@
 import mongoose from "mongoose";
 
-const connectDB = () => {
-    mongoose.connect(process.env.MONGO_URI, {
-    })
-        .then(() => console.log("Database connected"))
-        .catch((error) => {
-            console.log(error);
-        }); 
-}
+const connectDB = async () => {
+  if (!process.env.MONGO_URI) {
+    throw new Error("MONGO_URI is missing. Add it to backend/.env");
+  }
+  await mongoose.connect(process.env.MONGO_URI);
+  console.log("MongoDB connected");
+};
 
 export default connectDB;

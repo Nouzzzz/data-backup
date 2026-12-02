@@ -1,42 +1,36 @@
-import { useState } from 'react'
-import { useDispatch, useSelector } from 'react-redux'
-import { loginUser } from '../features/authSlice'
+import { useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { useDispatch, useSelector } from "react-redux";
+import { loginUser } from "../features/authSlice.js";
 
 const Login = () => {
-    const dispatch = useDispatch();
+  const dispatch = useDispatch();
+  const navigate = useNavigate();
+  const { loading, error } = useSelector((state) => state.auth);
+  const [formData, setFormData] = useState({ email: "", password: "" });
 
-    const user = useSelector((s) => s.auth);
+  const handleInput = (event) => {
+    setFormData((current) => ({ ...current, [event.target.name]: event.target.value }));
+  };
 
-    const [formdata, setFormdata] = useState({
-        email: "",
-        password: ""
-    });
+  const handleSubmit = async (event) => {
+    event.preventDefault();
+    const result = await dispatch(loginUser(formData));
+    if (loginUser.fulfilled.match(result)) navigate("/");
+  };
 
-    const handleInput = (e) => {
-        const { name, value } = e.target;
-
-        setFormdata((prev) => ({
-            ...prev,    
-            [name]: value
-        }));
-    };
-
-    const handleSubmit = (e) => {
-        e.preventDefault();
-        dispatch(loginUser(formdata));
-
-    };
-
-    return (
-        <div>
-            <form  className='p-3 flex flex-col' onSubmit={handleSubmit}>
-               <input  name="email" value={formdata.email}  onChange={handleInput}type="text" placeholder="Enter email"/>
-              <input  name="password" value={formdata.password}  onChange={handleInput}type="text" placeholder="Enter password"/>
-                <button type="submit">Login</button>
-            </form>
-
-        </div>
-    );
+  return (
+    <main className="auth-page">
+      <form className="auth-card" onSubmit={handleSubmit}>
+        <h1>Welcome back</h1>
+        <label>Email<input name="email" type="email" value={formData.email} onChange={handleInput} autoComplete="email" required /></label>
+        <label>Password<input name="password" type="password" value={formData.password} onChange={handleInput} autoComplete="current-password" required /></label>
+        {error && <p className="message error">{error}</p>}
+        <button disabled={loading}>{loading ? "Logging in..." : "Login"}</button>
+        <p>New here? <Link to="/register">Create an account</Link></p>
+      </form>
+    </main>
+  );
 };
 
 export default Login;

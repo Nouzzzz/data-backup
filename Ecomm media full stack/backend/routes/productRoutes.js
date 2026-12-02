@@ -1,11 +1,11 @@
 import express from "express";
+import upload from "../middleware/upload.js";
+import authenticate from "../middleware/protect.js";
+import { createProduct, getProducts } from "../controller/productController.js";
 
-import upload from "../middlewares/upload.js";
-import { createProduct } from "../controllers/productController.js";
 const router = express.Router();
-router.post(
-    "/create",
-    upload.single("image"),
-    createProduct
-);
+
+router.get("/", getProducts);
+router.post("/create", authenticate, upload.single("image"), createProduct);
+
 export default router;

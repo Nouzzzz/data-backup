@@ -1,47 +1,35 @@
-import { Link, useNavigate } from 'react-router-dom';
-import { useSelector, useDispatch } from 'react-redux';
-import { logout } from '../features/authSlice';
+import { Link, NavLink, useNavigate } from "react-router-dom";
+import { useDispatch, useSelector } from "react-redux";
+import { logout } from "../features/authSlice.js";
 
 const Navbar = () => {
   const user = useSelector((state) => state.auth.user);
-
   const dispatch = useDispatch();
   const navigate = useNavigate();
 
   const handleLogout = () => {
     dispatch(logout());
-    navigate('/login');
+    navigate("/");
   };
 
   return (
-    <div className='px-6 py-4 flex items-center justify-between'>
-
-      <h3>
+    <header className="navbar">
+      <Link to="/" className="brand">e<span>.</span>store</Link>
+      <nav>
+        <NavLink to="/">Home</NavLink>
         {user ? (
-          `Welcome, ${user.username}`
-        ) : (
-          <Link to="/" className="cursor-pointer">
-            E commerce
-          </Link>
-        )}
-      </h3>
-
-      <div className='flex gap-4'>
-
-        {user ? (
-          <button onClick={handleLogout}>
-            Logout
-          </button>
+          <>
+            <span className="welcome">Hi, {user.username}</span>
+            <button className="nav-button" onClick={handleLogout}>Logout</button>
+          </>
         ) : (
           <>
-            <Link to="/register">Register</Link>
-            <Link to="/login">Login</Link>
+            <NavLink to="/login">Login</NavLink>
+            <Link className="nav-cta" to="/register">Get started</Link>
           </>
         )}
-
-      </div>
-
-    </div>
+      </nav>
+    </header>
   );
 };
 
